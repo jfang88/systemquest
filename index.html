@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems thinking quest</title>
+<meta name="claude:search" content="A blocky, game-styled interactive tutorial that teaches kids systems thinking through Minecraft-style worlds. Six levels with small playable simulations: predicting graphs, drawing a connection circle that finds feedback loops, growing a villager town, keeping a wheat chest balanced, a potion-delay reflex game and an iceberg puzzle. Ends with Factorio co-op challenges and notes for a parent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f130e);--ink:light-dark(#1b1d17,#eef1e7);--soft:light-dark(#5b6153,#a9b0a0);--panel:light-dark(#eef1ea,#1a2018);--line:light-dark(#cfd5c7,#323b2f);--grass:#4f9a2a;--dirt:#7a4e2a;--gold:#ffb300;--emer:light-dark(#0f9d58,#35d07f);--red:light-dark(#d8432f,#ff6b55);--zone:light-dark(rgba(79,154,42,.16),rgba(79,154,42,.24));--grid:light-dark(#e2e6dc,#262e24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Pixelify Sans",ui-monospace,monospace;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,6vw,44px)}h3{font-size:22px}
+p{margin:.5em 0;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+button{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border:3px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--grass);height:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;color:#fff;background:light-dark(#62b7ec,#0b1430)}
+.hero canvas{display:block;width:100%;height:clamp(260px,46vh,440px)}
+.hero .t{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding-top:clamp(18px,5vh,48px)}
+.hero h1{font-size:clamp(36px,8vw,60px);text-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.hero .t p{font-weight:800;font-size:18px;text-shadow:2px 2px 0 rgba(0,0,0,.4);max-width:34ch}
+.bar{background:var(--dirt);color:#fff;padding:14px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.bdg{width:40px;height:40px;display:grid;place-items:center;font:700 15px "Pixelify Sans",monospace;border:3px solid rgba(255,255,255,.6);background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);text-decoration:none}
+.bdg.on{background:var(--gold);color:#3a2600;border-color:#fff}
+.bar .lab{font-weight:800}
+</style>
+<header class="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="t"><div class="wrap">
+    <h1>Systems thinking quest</h1>
+    <p>Six levels. Each one gives you a new superpower for seeing how worlds really work — in games, on the slopes, and at home.</p>
+  </div></div>
+</header>
+<nav class="bar" aria-label="Levels"><div class="wrap">
+  <span class="lab">Badges</span>
+  <div class="badges" id="badges"></div>
+  <span class="lab" id="bcount"></span>
+</div></nav>
+
+<style>
+.lv{padding:48px 0;border-bottom:6px solid var(--line)}
+.lv:nth-of-type(even){background:var(--panel)}
+.tag{display:inline-block;font:700 15px "Pixelify Sans",monospace;background:var(--grass);color:#fff;padding:4px 10px;margin-bottom:10px}
+.big{font-size:19px;font-weight:700;max-width:60ch}
+.grid2{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);margin-top:20px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.play{background:var(--bg);border:3px solid var(--ink);padding:16px;box-shadow:6px 6px 0 var(--ink)}
+.lv:nth-of-type(odd) .play{background:var(--panel)}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{border-left:6px solid var(--gold);padding:6px 0 6px 14px}
+.box b{display:block;font-family:"Pixelify Sans",monospace;font-size:18px}
+.earn{align-self:flex-start;background:var(--gold);color:#3a2600;border-color:#3a2600;box-shadow:3px 3px 0 #3a2600}
+.earn.got{background:var(--grass);color:#fff}
+.ctrl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:12px 0}
+.ctrl label{font-weight:800;font-size:15px}
+.ctrl output{float:right;font-family:"Pixelify Sans",monospace;font-size:18px}
+svg.ch{width:100%;display:block}
+.tk{font-size:12px;fill:var(--soft)}.sl{font:700 13px Nunito,sans-serif}
+.note{font-size:13px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+
+<!-- LEVEL 1 -->
+<section class="lv" id="lv1"><div class="wrap">
+  <span class="tag">Level 1</span>
+  <h2>See the shape of time</h2>
+  <p class="big">Systems thinkers don't just ask "how much?" They ask "how does it change over time?" Every thing that changes draws a line. Learn to guess the line before it happens.</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>Predict the line</h3>
+      <p class="note">Read each situation and tap the graph you think it makes.</p>
+      <div id="pred"></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>Try it in the game</b>Count your emeralds (or any item) every 5 minutes for one session. Draw the line on paper afterwards. Was it a straight line, a curve, or a zig-zag?</div>
+      <div class="box"><b>Talk about it</b>Draw the line for "how tired my legs are" across a ski day. When does it change fastest? Why?</div>
+      <button class="earn" data-b="lv1">I earned it: Time Tracker</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.q{border-top:2px dashed var(--line);padding:14px 0}
+.q:first-of-type{border-top:0}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.shapes button{padding:6px;box-shadow:2px 2px 0 var(--ink)}
+.shapes svg{width:100%;height:46px;display:block}
+.shapes button.ok{background:var(--grass);color:#fff}
+.shapes button.no{background:var(--red);color:#fff;opacity:.85}
+.why{font-weight:700;margin-top:8px}
+</style>
+
+<!-- LEVEL 2 -->
+<section class="lv" id="lv2"><div class="wrap">
+  <span class="tag">Level 2</span>
+  <h2>Everything is connected</h2>
+  <p class="big">A system is a bunch of things that push on each other. Draw an arrow when one thing changes another. A <b style="color:var(--emer)">+</b> arrow means "more of this makes more of that". A <b style="color:var(--red)">−</b> arrow means "more of this makes less of that".</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>Connection circle: a village</h3>
+      <p class="note">Tap one thing, then tap the thing it changes. Tap an arrow in the list to flip + and −, or remove it.</p>
+      <svg id="cc" class="ch" role="img" aria-label="Connection circle"></svg>
+      <div class="row" style="margin-top:10px"><button id="ccEx">Show an example map</button><button id="ccClr">Clear</button></div>
+      <div id="ccLinks" class="chips"></div>
+      <h3 style="margin-top:16px">Loops found</h3>
+      <div id="ccLoops"></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>The secret</b>When arrows come back to where they started, you've found a <b>loop</b>. Loops are what make systems surprising. The circle finds them for you: <b>R</b> loops snowball, <b>B</b> loops push back.</div>
+      <div class="box"><b>Try it at home</b>Make a connection circle on paper with: sleep, screen time, mood, homework, grumpiness, outdoor time. How many loops can you find?</div>
+      <button class="earn" data-b="lv2">I earned it: Connector</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);font-size:14px;font-weight:700;background:var(--bg)}
+.chip button{min-height:36px;padding:2px 8px;border:0;box-shadow:none;font-size:14px;background:transparent}
+.chip .s{color:var(--emer)}.chip .s.m{color:var(--red)}
+.loop{padding:8px 10px;margin:6px 0;border:2px solid var(--line);font-weight:700}
+.loop .k{font-family:"Pixelify Sans",monospace;display:inline-block;width:28px;text-align:center;color:#fff;margin-right:8px}
+.loop .k.R{background:var(--gold);color:#3a2600}.loop .k.B{background:#3b82c4}
+</style>
+
+<!-- LEVEL 3 -->
+<section class="lv" id="lv3"><div class="wrap">
+  <span class="tag">Level 3</span>
+  <h2>Loops that snowball, loops that push back</h2>
+  <p class="big">A <b>reinforcing loop</b> is "more makes more" — like villagers who breed more villagers. A <b>balancing loop</b> pushes back toward a limit — like running out of beds. Almost every real system has both, fighting each other.</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>Grow a village</h3>
+      <p class="note">Start with 2 villagers. Change the beds and the farm, and see what happens over 60 days.</p>
+      <div class="ctrl">
+        <div><label for="beds">Beds <output id="bedsO"></output></label><input type="range" id="beds" min="4" max="60" value="24"></div>
+        <div><label for="farm">Farm size <output id="farmO"></output></label><input type="range" id="farm" min="1" max="12" value="8"></div>
+      </div>
+      <div class="row"><label class="row" style="font-weight:800"><input type="checkbox" id="raid" style="width:24px;height:24px"> Zombies attack (more villagers → more zombies come)</label></div>
+      <svg id="vch" class="ch" data-h="220" role="img" aria-label="Village population over 60 days"></svg>
+      <p id="vmsg" class="why"></p>
+    </div>
+    <div class="side">
+      <div class="box"><b>What to notice</b>At the start the line curves up faster and faster: that's the reinforcing loop. Then it bends flat: a balancing loop has taken over. Which limit is stopping your village — beds, food, or zombies?</div>
+      <div class="box"><b>Try it in the game</b>Find one "more makes more" loop and one "pushes back" loop in any game you play. Skiing counts too: lean too far forward and your body pushes you back — that's a balancing loop.</div>
+      <button class="earn" data-b="lv3">I earned it: Loop Spotter</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- LEVEL 4 -->
+<section class="lv" id="lv4"><div class="wrap">
+  <span class="tag">Level 4</span>
+  <h2>Stocks and flows: the chest rule</h2>
+  <p class="big">A <b>stock</b> is something that piles up, like wheat in a chest, water in a bath or HP. It can only change through <b>flows</b>: stuff coming in and stuff going out. If more comes in than goes out, it fills. That's the whole rule.</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>Mission: keep the chest in the green</h3>
+      <p class="note">Press play. Move the sliders while it runs to keep wheat between 30 and 70 for 30 days. Watch out for surprises.</p>
+      <div class="ctrl">
+        <div><label for="inF">Farm plots harvesting <output id="inO"></output></label><input type="range" id="inF" min="0" max="10" value="4"></div>
+        <div><label for="outF">Wheat used per day <output id="outO"></output></label><input type="range" id="outF" min="0" max="30" value="12"></div>
+      </div>
+      <div class="chest">
+        <div class="tank"><div class="zone"></div><div class="fill" id="fill"></div><span id="lvl" class="px"></span></div>
+        <div class="flows">
+          <div class="fl in"><span class="px" id="inN"></span> in / day</div>
+          <div class="fl out"><span class="px" id="outN"></span> out / day</div>
+          <div id="evt" class="evt"></div>
+        </div>
+      </div>
+      <svg id="sch" class="ch" data-h="170" role="img" aria-label="Wheat in chest over time"></svg>
+      <div class="row"><button id="sPlay">Play</button><button id="sReset">Reset</button><span id="sScore" class="why"></span></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>Big idea</b>You can't change a stock directly. You can only change the flows. To fill the chest faster, add farms <i>or</i> use less. Both work!</div>
+      <div class="box"><b>Talk about it</b>Your pocket money is a stock. What are its flows in and out? What about the snow on a ski slope?</div>
+      <button class="earn" data-b="lv4">I earned it: Stock Keeper</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.chest{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;align-items:stretch;margin:6px 0 12px}
+.tank{position:relative;height:170px;border:4px solid var(--dirt);background:light-dark(#f3e7d5,#2a2018)}
+.tank .zone{position:absolute;left:0;right:0;bottom:30%;height:40%;background:var(--zone);border-block:2px dashed var(--grass)}
+.tank .fill{position:absolute;left:0;right:0;bottom:0;background:var(--gold);transition:height .3s}
+.tank span{position:absolute;inset:auto 0 6px;text-align:center;font-size:22px;color:#3a2600}
+.flows{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.fl{font-weight:800;padding:8px 10px;border:3px solid}
+.fl.in{border-color:var(--emer)}.fl.out{border-color:var(--red)}
+.fl .px{font-size:22px}
+.evt{font-weight:800;min-height:1.5em;color:var(--red)}
+</style>
+
+<!-- LEVEL 5 -->
+<section class="lv" id="lv5"><div class="wrap">
+  <span class="tag">Level 5</span>
+  <h2>Delays: the effect comes later</h2>
+  <p class="big">In many systems, what you do now only shows up <b>later</b>. Delays trick people: they wait too long, then panic and overdo it. Great players act <i>before</i> the problem shows.</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>Potion timing challenge</h3>
+      <p class="note">Mobs keep hitting you. A healing potion takes 2 seconds to work. Keep your health in the green zone for 30 seconds. Overhealing above 100 is wasted.</p>
+      <div class="hp"><div class="hzone"></div><div class="hfill" id="hfill"></div><span class="px" id="hnum">100</span></div>
+      <div id="pend" class="pend"></div>
+      <div class="row" style="margin:10px 0"><button id="hStart">Start round</button><button id="hDrink" class="drink" disabled>Drink potion</button>
+      <label class="row" style="font-weight:800"><input type="checkbox" id="noDelay" style="width:24px;height:24px"> No delay (easy mode)</label></div>
+      <svg id="hch" class="ch" data-h="150" role="img" aria-label="Health over the round"></svg>
+      <p id="hmsg" class="why"></p>
+    </div>
+    <div class="side">
+      <div class="box"><b>What to notice</b>Play once with the delay and once in easy mode. Compare your lines. With a delay, the line zig-zags: too low, then too high. That wobble is called <b>overshoot</b>.</div>
+      <div class="box"><b>Talk about it</b>When you're cold, you put on a jacket — and feel warm a bit later. Where else do you have to act early because the effect is late? (Hint: eating before a long ski run.)</div>
+      <button class="earn" data-b="lv5">I earned it: Delay Master</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.hp{position:relative;height:48px;border:4px solid var(--ink);background:light-dark(#f2dede,#2b1515)}
+.hzone{position:absolute;top:0;bottom:0;left:40%;width:40%;background:var(--zone);border-inline:2px dashed var(--grass)}
+.hfill{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--red);opacity:.85}
+.hp span{position:absolute;right:10px;top:8px;font-size:24px}
+.pend{display:flex;gap:6px;min-height:34px;margin-top:8px;flex-wrap:wrap}
+.pend i{font-style:normal;font:700 14px "Pixelify Sans",monospace;background:#a64fd6;color:#fff;padding:6px 8px}
+.drink{background:#a64fd6;color:#fff}
+</style>
+
+<!-- LEVEL 6 -->
+<section class="lv" id="lv6"><div class="wrap">
+  <span class="tag">Level 6</span>
+  <h2>Look under the water, then pull the right lever</h2>
+  <p class="big">What you see happen is just the tip of an iceberg. Underneath are <b>patterns</b> (it keeps happening), <b>structures</b> (how things are set up) and <b>beliefs</b> (what people think). Fixes that change the deep layers work best. That's called finding a <b>leverage point</b>.</p>
+  <div class="grid2">
+    <div class="play">
+      <h3>The case of the empty iron chest</h3>
+      <p class="note">Your team's iron chest keeps running out, so nobody can craft armour. Put each clue in its layer of the iceberg.</p>
+      <div id="ice"></div>
+      <h3 style="margin-top:18px">Now pick a fix</h3>
+      <div id="fix"></div>
+      <div id="fixOut"></div>
+    </div>
+    <div class="side">
+      <div class="box"><b>The leverage question</b>Before fixing anything, ask: "Will this fix still be working next week? What new problem might it cause?"</div>
+      <div class="box"><b>Try it at home</b>Pick something that keeps going wrong — like being late for school. Fill in the iceberg: the event, the pattern, the setup, and what people believe. Which layer will you fix?</div>
+      <button class="earn" data-b="lv6">I earned it: Lever Finder</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.clue{padding:10px 0;border-top:2px dashed var(--line)}
+.clue p{margin:0 0 6px;font-weight:700}
+.lay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lay button{padding:4px;font-size:13.5px;box-shadow:2px 2px 0 var(--ink);min-height:44px}
+.lay button.ok{background:var(--grass);color:#fff}.lay button.no{background:var(--red);color:#fff}
+.fx{display:grid;gap:8px}
+.fx button{text-align:left;font-weight:700}
+.fx button.sel{background:var(--gold);color:#3a2600}
+.lev{margin-top:12px;padding:12px;border:3px solid var(--ink)}
+.meter{height:16px;background:var(--grid);margin:8px 0}
+.meter i{display:block;height:100%;background:var(--grass)}
+</style>
+
+<!-- FACTORIO -->
+<section class="fx2" id="fx"><div class="wrap">
+  <span class="tag" style="background:#e39827;color:#231a0c">Bonus level</span>
+  <h2>Level up in Factorio</h2>
+  <p class="big">Factorio is one giant system you build yourself. Everything from Levels 1–6 shows up in it, but bigger and faster. Try these together in co-op.</p>
+  <div class="fgrid" id="fcards"></div>
+  <button class="earn" data-b="fx" style="margin-top:20px">I earned it: Factory Thinker</button>
+</div></section>
+
+<style>
+.fx2{background:#231e18;color:#f3ead9;padding:48px 0;border-bottom:6px solid #e39827}
+.fgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:20px}
+.fc{border:3px solid #e39827;padding:16px;background:#2e2720}
+.fc h3{color:#ffc266;font-size:20px;margin-bottom:6px}
+.fc .lk{font-size:13px;font-weight:800;color:#e39827;text-transform:none}
+.fc p{margin:.3em 0}
+</style>
+
+<!-- PARENTS -->
+<section class="lv" id="parents" style="background:var(--bg)"><div class="wrap">
+  <span class="tag" style="background:var(--ink);color:var(--bg)">For the grown-up</span>
+  <h2>How to run the quest</h2>
+  <div class="steps" id="steps"></div>
+  <p class="note" style="margin-top:16px">The levels follow the habits and tools of the Waters Center for Systems Thinking (behaviour-over-time graphs, connection circles, causal loops, stocks and flows, the iceberg, leverage). Their free Habits of a Systems Thinker cards make a good next step.</p>
+</div></section>
+
+<style>
+.steps{display:grid;gap:10px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.st{border-top:6px solid var(--grass);padding-top:10px}
+.st b{font-family:"Pixelify Sans",monospace;font-size:19px;display:block}
+footer{padding:24px 0;font-size:13px;color:var(--soft)}
+</style>
+<footer><div class="wrap">Made for playing together. Game names belong to their makers; this page isn't affiliated with any game.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={};
+try{store=JSON.parse(localStorage.getItem('sq-badges')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('sq-badges',JSON.stringify(store))}catch(e){}};
+
+/* ---------- badges ---------- */
+const B=[['lv1','1','Time Tracker'],['lv2','2','Connector'],['lv3','3','Loop Spotter'],['lv4','4','Stock Keeper'],['lv5','5','Delay Master'],['lv6','6','Lever Finder'],['fx','F','Factory Thinker']];
+function drawBadges(){
+  $('badges').innerHTML=B.map(b=>`<a class="bdg ${store[b[0]]?'on':''}" href="#${b[0]}" title="${b[2]}">${b[1]}</a>`).join('');
+  const n=B.filter(b=>store[b[0]]).length;
+  $('bcount').textContent=n===B.length?'All badges! You are a systems thinker.':`${n} of ${B.length}`;
+  document.querySelectorAll('.earn').forEach(el=>{const b=B.find(x=>x[0]===el.dataset.b);el.classList.toggle('got',!!store[b[0]]);el.textContent=(store[b[0]]?'Badge earned: ':'I earned it: ')+b[2]});
+}
+document.querySelectorAll('.earn').forEach(el=>el.addEventListener('click',()=>{store[el.dataset.b]=!store[el.dataset.b];save();drawBadges()}));
+drawBadges();
+
+/* ---------- hero scene ---------- */
+const cv=$('scene');
+function scene(){
+  const w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1;
+  cv.width=w*d;cv.height=h*d;const g=cv.getContext('2d');g.scale(d,d);g.imageSmoothingEnabled=false;
+  const t=document.documentElement.dataset.theme;
+  const night=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const s=Math.max(14,Math.round(w/48));
+  g.fillStyle=night?'#0b1430':'#62b7ec';g.fillRect(0,0,w,h);
+  g.fillStyle=night?'#e8ecf5':'#ffe066';g.fillRect(w-s*5,s*2,s*2.5,s*2.5);
+  g.fillStyle=night?'rgba(255,255,255,.12)':'rgba(255,255,255,.85)';
+  [[.12,.28],[.45,.18],[.7,.36]].forEach(([x,y])=>{g.fillRect(w*x,h*y,s*5,s);g.fillRect(w*x+s,h*y-s*.8,s*3,s*.8)});
+  let rnd=7;const r=()=>(rnd=(rnd*9301+49297)%233280)/233280;
+  const cols=Math.ceil(w/s)+1,base=Math.floor(h/s);
+  let hgt=4;const tops=[];
+  for(let c=0;c<cols;c++){hgt+=r()<.3?1:r()<.3?-1:0;hgt=Math.max(3,Math.min(7,hgt));tops.push(hgt)}
+  tops.forEach((hh,c)=>{
+    const x=c*s;
+    for(let k=0;k<hh;k++){
+      const y=h-(k+1)*s;
+      g.fillStyle=k===hh-1?(night?'#2f6a1a':'#4f9a2a'):k>hh-3?(night?'#553719':'#7a4e2a'):(night?'#4a4d52':'#8c8f94');
+      g.fillRect(x,y,s,s);
+      g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+s*.6,y+s*.5,s*.25,s*.25);g.fillRect(x+s*.15,y+s*.2,s*.2,s*.2);
+      if(k===hh-1){g.fillStyle=night?'#3d8222':'#63b636';g.fillRect(x,y,s,s*.3)}
+    }
+    if(c%13===5){const y=h-hh*s;g.fillStyle='#6b4423';for(let k=1;k<=3;k++)g.fillRect(x,y-k*s,s,s);g.fillStyle=night?'#1f5a19':'#2e8a24';g.fillRect(x-s,y-6*s,s*3,s*2);g.fillRect(x-s*2,y-5*s,s*5,s)}
+    if(c%9===2||c%9===3){const y=h-hh*s;g.fillStyle=night?'#b38b1d':'#e8b93a';for(let k=0;k<3;k++)g.fillRect(x+k*s*.33,y-s*(.5+r()*.5),s*.18,s)}
+  });
+}
+const sro=new ResizeObserver(scene);sro.observe(cv);
+
+/* ---------- chart helper ---------- */
+function chart(svg,o){
+  const w=svg.clientWidth||320,h=+svg.dataset.h||200;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
+  const L=34,R=12,T=14,Bm=22,X=i=>L+(w-L-R)*i/o.xmax,Y=v=>T+(h-T-Bm)*(1-Math.max(0,Math.min(v,o.ymax))/o.ymax);
+  let s='';
+  if(o.band)s+=`<rect x="${L}" y="${Y(o.band[1])}" width="${w-L-R}" height="${Y(o.band[0])-Y(o.band[1])}" fill="var(--zone)"/>`;
+  [0,o.ymax/2,o.ymax].forEach(v=>{s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" class="tk">${Math.round(v)}</text>`});
+  s+=`<text x="${w-R}" y="${h-5}" text-anchor="end" class="tk">${o.xlab}</text>`;
+  o.series.forEach(se=>{
+    if(!se.d.length)return;
+    const p=se.d.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    s+=`<path d="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||3}" ${se.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`;
+    if(se.lab){const i=se.d.length-1;s+=`<text x="${X(i)-2}" y="${Y(se.d[i])-7}" text-anchor="end" class="sl" fill="${se.c}">${se.lab}</text>`}
+  });
+  svg.innerHTML=s;
+}
+
+/* ---------- level 1 ---------- */
+const SH={line:'M5 55 L95 5',curve:'M5 55 C55 55 78 42 95 4',s:'M5 55 C38 55 46 9 95 9',down:'M5 6 L95 55'};
+const SN={line:'Straight up',curve:'Curves up faster',s:'Up, then flat',down:'Going down'};
+const PQ=[
+ {q:'You plant 4 wheat seeds. Every harvest gives you more seeds than you planted, and you replant <b>all</b> of them. You have endless space. How many wheat plants over time?',a:'curve',w:'More wheat → more seeds → more wheat. It starts slow, then explodes. That\'s a reinforcing loop.'},
+ {q:'Same farm, but it\'s inside one fenced field with room for only 64 plants.',a:'s',w:'It grows fast, then slows and flattens at 64. The fence is a limit that pushes back — a balancing loop.'},
+ {q:'You place 1 torch every minute while you explore a cave. How many torches have you placed?',a:'line',w:'The same amount is added every minute and nothing feeds back, so it\'s a straight line.'},
+ {q:'You start a long trip with 32 bread and eat one every few minutes. No new food. How much bread is left?',a:'down',w:'Only an outflow, no inflow, so the stock goes steadily down. Time to plan a farm!'}
+];
+$('pred').innerHTML=PQ.map((p,i)=>`<div class="q"><div>${p.q}</div><div class="shapes">${Object.keys(SH).map(k=>`<button data-q="${i}" data-k="${k}" aria-label="${SN[k]}"><svg viewBox="0 0 100 60"><path d="${SH[k]}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"/></svg></button>`).join('')}</div><div class="why" id="w${i}"></div></div>`).join('');
+$('pred').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const p=PQ[b.dataset.q];
+  const ok=b.dataset.k===p.a;b.classList.add(ok?'ok':'no');
+  $('w'+b.dataset.q).textContent=ok?'Yes! '+p.w:`Not quite — that one is "${SN[b.dataset.k]}". Try again.`;
+});
+
+/* ---------- level 2 ---------- */
+const N=['Villagers','Crops','Beds','Trades','Emeralds','Your gear','Iron golems','Zombies'];
+const EX=[[0,1,1],[1,0,1],[2,0,1],[0,3,1],[1,4,1],[3,5,1],[4,5,1],[5,7,-1],[7,0,-1],[0,6,1],[6,7,-1],[0,7,1]];
+let links=[],selN=null;
+const cc=$('cc');
+function drawCC(){
+  const w=cc.clientWidth||320,h=Math.min(w,440);cc.setAttribute('viewBox',`0 0 ${w} ${h}`);cc.setAttribute('height',h);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-46;
+  const P=N.map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/N.length;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  let s=`<defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--emer)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>`;
+  links.forEach(([a,b,sg])=>{
+    const [x1,y1]=P[a],[x2,y2]=P[b],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,off=links.some(l=>l[0]===b&&l[1]===a)?6:0;
+    const ox=-uy*off,oy=ux*off;
+    s+=`<line x1="${x1+ux*24+ox}" y1="${y1+uy*24+oy}" x2="${x2-ux*26+ox}" y2="${y2-uy*26+oy}" stroke="${sg>0?'var(--emer)':'var(--red)'}" stroke-width="2.5" marker-end="url(#${sg>0?'ap':'am'})"/>`;
+  });
+  P.forEach(([x,y],i)=>{
+    const on=selN===i;
+    s+=`<g data-n="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${N[i]}"><rect x="${x-20}" y="${y-20}" width="40" height="40" fill="${on?'var(--gold)':'var(--grass)'}" stroke="var(--ink)" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" style="font:700 15px 'Pixelify Sans',monospace">${i+1}</text><text x="${x}" y="${y+(y<cy-5?-26:36)}" text-anchor="middle" class="sl" fill="var(--ink)">${N[i]}</text></g>`;
+  });
+  cc.innerHTML=s;
+  $('ccLinks').innerHTML=links.map((l,i)=>`<span class="chip"><button data-f="${i}" aria-label="Flip sign">${esc(N[l[0]])} → ${esc(N[l[1]])} <span class="s ${l[2]<0?'m':''}">${l[2]>0?'+':'−'}</span></button><button data-x="${i}" aria-label="Remove">×</button></span>`).join('');
+  // loops
+  const adj=N.map(()=>[]);links.forEach(l=>adj[l[0]].push([l[1],l[2]]));
+  const loops=[];
+  for(let st=0;st<N.length&&loops.length<10;st++){
+    const dfs=(v,path,sign)=>{for(const [u,sg] of adj[v]){if(loops.length>=10)return;if(u===st)loops.push([path.slice(),sign*sg]);else if(u>st&&!path.includes(u)&&path.length<6){path.push(u);dfs(u,path,sign*sg);path.pop()}}};
+    dfs(st,[st],1);
+  }
+  $('ccLoops').innerHTML=loops.length?loops.map(([p,sg])=>`<div class="loop"><span class="k ${sg>0?'R':'B'}">${sg>0?'R':'B'}</span>${p.map(i=>esc(N[i])).join(' → ')} → ${esc(N[p[0]])}<div class="note">${sg>0?'Reinforcing: this loop snowballs (up or down!)':'Balancing: this loop pushes back toward a limit'}</div></div>`).join(''):'<p class="note">No loops yet. Draw arrows that come back around to where they started.</p>';
+}
+function pickNode(i){
+  if(selN===null){selN=i}else if(selN===i){selN=null}else{
+    if(!links.some(l=>l[0]===selN&&l[1]===i))links.push([selN,i,1]);selN=null}
+  drawCC();
+}
+cc.addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pickNode(+g.dataset.n)});
+cc.addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickNode(+g.dataset.n)}});
+$('ccLinks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f!==undefined)links[+b.dataset.f][2]*=-1;else links.splice(+b.dataset.x,1);drawCC()});
+$('ccEx').addEventListener('click',()=>{links=EX.map(l=>l.slice());selN=null;drawCC()});
+$('ccClr').addEventListener('click',()=>{links=[];selN=null;drawCC()});
+const ccro=new ResizeObserver(drawCC);ccro.observe(cc);
+
+/* ---------- level 3 ---------- */
+function village(){
+  const beds=+$('beds').value,farm=+$('farm').value,raid=$('raid').checked,food=farm*4;
+  $('bedsO').textContent=beds;$('farmO').textContent=farm;
+  let p=2;const d=[p];
+  for(let t=1;t<=60;t++){
+    const cap=Math.min(beds,food);
+    let births=0.28*p*Math.max(0,1-p/cap);
+    let loss=raid?0.0016*p*p:0;
+    p=Math.max(0,p+births-loss);d.push(p);
+  }
+  const ymax=Math.max(10,Math.ceil(Math.max(beds,food,...d)/10)*10);
+  chart($('vch'),{xmax:60,ymax,xlab:'days →',series:[{d:Array(61).fill(beds),c:'var(--soft)',dash:1,w:2,lab:'beds'},{d:Array(61).fill(food),c:'var(--gold)',dash:1,w:2,lab:'food for'},{d,c:'var(--grass)',w:4,lab:'villagers'}]});
+  const end=Math.round(d[60]),lim=raid&&end<Math.min(beds,food)-2?'zombies':beds<=food?'beds':'food';
+  $('vmsg').textContent=`After 60 days: ${end} villagers. The limit stopping your village is ${lim==='zombies'?'the zombies — more villagers attract more zombies, so it pushes back':lim==='beds'?'beds — add beds and watch the line climb higher':'food — a bigger farm lets the village grow'}.`;
+}
+['beds','farm','raid'].forEach(id=>$(id).addEventListener('input',village));
+const vro=new ResizeObserver(village);vro.observe($('vch'));
+
+/* ---------- level 4 ---------- */
+let sD=[50],sT=0,sTimer=null,sIn=0;
+const EV={8:['A trader wants 25 wheat!',-25],16:['Rain! Bonus harvest +20',20],23:['Oops, a sheep ate 15 wheat',-15]};
+function sFlows(){const i=+$('inF').value*3,o=+$('outF').value;$('inO').textContent=$('inF').value;$('outO').textContent=o;$('inN').textContent=i;$('outN').textContent=o;return[i,o]}
+function sDraw(){
+  const v=sD[sD.length-1];$('fill').style.height=v+'%';$('lvl').textContent=Math.round(v);
+  chart($('sch'),{xmax:30,ymax:100,band:[30,70],xlab:'day '+sT+' of 30',series:[{d:sD,c:'var(--gold)',w:4}]});
+  $('sScore').textContent=`Green days: ${sIn}`;
+}
+function sStep(){
+  const [i,o]=sFlows();sT++;let v=sD[sD.length-1]+i-o,ev=EV[sT];
+  if(ev){v+=ev[1];$('evt').textContent='Day '+sT+': '+ev[0]}
+  v=Math.max(0,Math.min(100,v));sD.push(v);if(v>=30&&v<=70)sIn++;
+  if(sT>=30){clearInterval(sTimer);sTimer=null;$('sPlay').textContent='Play';$('evt').textContent=sIn>=24?`Mission complete! ${sIn}/30 days in the green.`:`Finished: ${sIn}/30 green days. Try again — watch the flows, not just the chest!`}
+  sDraw();
+}
+$('sPlay').addEventListener('click',()=>{
+  if(sT>=30)sReset();
+  if(sTimer){clearInterval(sTimer);sTimer=null;$('sPlay').textContent='Play'}else{sTimer=setInterval(sStep,650);$('sPlay').textContent='Pause'}
+});
+function sReset(){clearInterval(sTimer);sTimer=null;sD=[50];sT=0;sIn=0;$('evt').textContent='';$('sPlay').textContent='Play';sDraw()}
+$('sReset').addEventListener('click',sReset);
+['inF','outF'].forEach(id=>$(id).addEventListener('input',sFlows));
+sFlows();
+const sro2=new ResizeObserver(sDraw);sro2.observe($('sch'));
+
+/* ---------- level 5 ---------- */
+let hp=100,hT=0,hTimer=null,hD=[],pend=[],green=0,waste=0,used=0;
+const TICK=100,LEN=300;
+function hDraw(){
+  $('hfill').style.width=Math.max(0,hp)+'%';$('hnum').textContent=Math.round(hp);
+  $('pend').innerHTML=pend.map(p=>`<i>potion in ${(p/10).toFixed(1)}s</i>`).join('');
+  chart($('hch'),{xmax:LEN,ymax:100,band:[40,80],xlab:'30 seconds →',series:[{d:hD,c:'var(--red)',w:3}]});
+}
+function hEnd(msg){
+  clearInterval(hTimer);hTimer=null;$('hDrink').disabled=true;$('hStart').disabled=false;
+  $('hmsg').textContent=`${msg} Green zone: ${(green/10).toFixed(1)}s of ${(hT/10).toFixed(1)}s. Potions: ${used}. Health wasted by overhealing: ${Math.round(waste)}.`;hDraw();
+}
+$('hStart').addEventListener('click',()=>{
+  hp=70;hT=0;hD=[hp];pend=[];green=0;waste=0;used=0;$('hmsg').textContent='';
+  $('hDrink').disabled=false;$('hStart').disabled=true;
+  hTimer=setInterval(()=>{
+    hT++;let dmg=0.35+Math.random()*0.6;if(Math.random()<0.025)dmg+=10+Math.random()*8;
+    hp-=dmg;
+    pend=pend.map(p=>p-1);
+    pend.filter(p=>p<=0).forEach(()=>{hp+=30;if(hp>100){waste+=hp-100;hp=100}});
+    pend=pend.filter(p=>p>0);
+    if(hp>=40&&hp<=80)green++;
+    hD.push(Math.max(0,hp));
+    if(hp<=0){hp=0;return hEnd('Knocked out! Drink earlier next time — remember the delay.')}
+    if(hT>=LEN)return hEnd('Round over!');
+    hDraw();
+  },TICK);
+});
+$('hDrink').addEventListener('click',()=>{used++;if($('noDelay').checked){hp+=30;if(hp>100){waste+=hp-100;hp=100}}else pend.push(20);hDraw()});
+const hro=new ResizeObserver(hDraw);hro.observe($('hch'));
+
+/* ---------- level 6 ---------- */
+const LAY=['Event','Pattern','Structure','Belief'];
+const CL=[
+ ['Tonight the iron chest was empty.',0],
+ ['It\'s empty almost every evening, and worst at weekends.',1],
+ ['Only one person mines iron, but everyone takes from the chest without telling anyone.',2],
+ ['Everyone thinks: "There\'s always more iron somewhere, so we don\'t need to plan."',3]
+];
+$('ice').innerHTML=CL.map((c,i)=>`<div class="clue"><p>${esc(c[0])}</p><div class="lay">${LAY.map((l,j)=>`<button data-c="${i}" data-l="${j}">${l}</button>`).join('')}</div></div>`).join('');
+$('ice').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.add(+b.dataset.l===CL[b.dataset.c][1]?'ok':'no')});
+const FX=[
+ ['Go mine lots of extra iron tonight.',15,'Fixes tonight only (the event). Tomorrow the chest empties again, because nothing underneath changed.'],
+ ['Make a rule: nobody is allowed to take iron.',35,'The chest fills up… but now nobody can craft, so people get annoyed and sneak iron anyway. A fix that creates a new problem!'],
+ ['Share the job: everyone mines a bit, and you write what you take on a sign by the chest.',75,'Changes the structure (who mines) and the belief (everyone can see the stock). The pattern starts to change.'],
+ ['Build an iron farm that adds iron every day, even while you\'re away.',90,'Adds a new inflow forever — big leverage! Side effect: it takes time and villagers to build, so expect a delay before it pays off.']
+];
+$('fix').innerHTML=`<div class="fx">${FX.map((f,i)=>`<button data-x="${i}">${esc(f[0])}</button>`).join('')}</div>`;
+$('fix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=FX[b.dataset.x];
+  $('fix').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('fixOut').innerHTML=`<div class="lev"><b>Leverage: ${f[1]>=70?'high':f[1]>=30?'medium':'low'}</b><div class="meter"><i style="width:${f[1]}%"></i></div>${esc(f[2])}</div>`});
+
+/* ---------- factorio ---------- */
+const FC=[
+ ['Find the bottleneck','Levels 1 & 6','Build a small science line. Where do items pile up on a belt? Which machines sit idle waiting? The slowest part decides the speed of everything. Fixing anything else is low leverage.'],
+ ['Chests are stocks','Level 4','Put a chest between two belts. If it keeps filling, inflow is bigger than outflow. If it\'s always empty, the other way round. Use it as a gauge for your whole base.'],
+ ['The pollution loop','Levels 2 & 3','More machines → more pollution → more biter attacks → more turrets and ammo → more mining and machines → more pollution. Draw it as a loop. Is it R or B? What could break it?'],
+ ['Train delays','Level 5','Iron ordered by train arrives minutes later. Notice how you\'re tempted to build more mines before the first train even shows up. That\'s overshoot.'],
+ ['Main bus vs spaghetti','Level 6','Compare a tidy main bus with a spaghetti base. Same machines, different structure — and very different behaviour when you try to expand.'],
+ ['Things that spoil','Space Age expansion','If you have Space Age, items on Gleba rot over time. That\'s a stock with a hidden outflow. Keeping big piles is now a bad idea — why?']
+];
+$('fcards').innerHTML=FC.map(f=>`<div class="fc"><h3>${esc(f[0])}</h3><div class="lk">Uses ${esc(f[1])}</div><p>${esc(f[2])}</p></div>`).join('');
+
+/* ---------- parents ---------- */
+const ST=[
+ ['One level a sitting','About 20 minutes: play the page part together, then do the in-game challenge, then the talk question.'],
+ ['Draw on paper too','The tools stick when he draws them himself. Keep a "systems notebook" for graphs, circles and icebergs.'],
+ ['Ask, don\'t tell','Best questions: "What happens next?", "Is that a loop?", "What\'s the stock here?", "What would this fix break?"'],
+ ['Use real life','Ski days, pocket money, screen time and school mornings are all systems. Bring the words in casually.'],
+ ['Then Factorio','Once Levels 1–6 feel easy, the Factorio challenges stretch the same ideas into a system he builds himself.']
+];
+$('steps').innerHTML=ST.map(s=>`<div class="st"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('');
+}
+</script>
+</body>
+</html>
